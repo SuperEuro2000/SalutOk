@@ -1,0 +1,64 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+.secrets/
+secrets/
+.local-secrets/
+*.secret
+*.secrets
+*.credentials
+
+# Private keys and certificates
+id_rsa
+id_ed25519
+id_ecdsa
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+
+# Ansible
+*.retry
+.ansible/
+ansible/inventory/*/hosts.local.yml
+ansible/group_vars/**/vault-password*
+
+# Rust
+/target/
+**/*.rs.bk
+.cargo/credentials
+.cargo/credentials.toml
+
+# Docker / containers
+.env.docker
+docker-compose.override.yml
+
+# Local databases and persistent data
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+backups/
+volumes/
+data/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*.swo
+.cache/
+tmp/
+
+# IDE
+.idea/
+.vscode/
