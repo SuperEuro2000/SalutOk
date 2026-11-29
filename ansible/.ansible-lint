@@ -1,0 +1,12 @@
+---
+profile: moderate
+
+exclude_paths:
+  - .ansible/
+
+# vault.yml существует только на машине оператора
+extra_vars:
+  vault_postgres_password: placeholder
+  vault_pictrs_api_key: placeholder
+  vault_netbird_setup_key: placeholder
+  vault_restic_password: placeholder

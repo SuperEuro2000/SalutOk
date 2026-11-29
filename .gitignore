@@ -62,3 +62,10 @@ tmp/
 # IDE
 .idea/
 .vscode/
+
+# Ansible Vault (реальные секреты)
+ansible/group_vars/**/vault.yml
+
+# Python / Ansible venv (создаётся uv)
+.venv/
+__pycache__/
