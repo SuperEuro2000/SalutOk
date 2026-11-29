@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Шаблон launchd-агента для бэкапа Lemmy на домашний ПК (macOS).
+  Установка:
+    1. Заменить @SCRIPT@ на абсолютный путь к scripts/pc-backup.sh
+       (и @LOG@ на путь к логу, по умолчанию ~/Library/Logs/salutok-backup.log)
+    2. cp ru.salutok.backup.plist ~/Library/LaunchAgents/
+    3. launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/ru.salutok.backup.plist
+  Проверка:  launchctl print gui/$(id -u)/ru.salutok.backup | head -20
+  Запуск вручную: launchctl kickstart -k gui/$(id -u)/ru.salutok.backup
+  Удаление:  launchctl bootout gui/$(id -u)/ru.salutok.backup
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>ru.salutok.backup</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>@SCRIPT@</string>
+    </array>
+    <!-- Каждый день в 04:30; если Mac спал — job выполнится при пробуждении -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>4</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+    <key>RunAtLoad</key>
+    <false/>
+    <key>Nice</key>
+    <integer>10</integer>
+    <key>StandardOutPath</key>
+    <string>@LOG@</string>
+    <key>StandardErrorPath</key>
+    <string>@LOG@</string>
+</dict>
+</plist>
