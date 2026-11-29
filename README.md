@@ -18,6 +18,10 @@ Self-hosted infrastructure and automation for the SalutOk project.
 - `services/` — service-specific configuration
 - `scripts/` — operational scripts
 - `docs/` — architecture and documentation
+  - [Target architecture](docs/architecture.md)
+  - [Implementation plan](docs/implementation-plan.md)
+  - [Runbook](docs/runbook.md)
+  - [Бэкапы на домашний ПК](docs/backup.md)
 
 ## Security
 
