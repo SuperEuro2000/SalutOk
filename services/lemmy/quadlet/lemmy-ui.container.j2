@@ -1,0 +1,18 @@
+[Unit]
+Description=Lemmy web frontend (SSR)
+Wants=lemmy.service
+After=lemmy.service
+
+[Container]
+ContainerName=lemmy-ui
+Image={{ lemmy_ui_image }}
+Network=lemmy.network
+Environment=LEMMY_UI_LEMMY_INTERNAL_HOST=lemmy:8536
+Environment=LEMMY_UI_LEMMY_EXTERNAL_HOST={{ lemmy_domain }}
+Environment=LEMMY_UI_HTTPS=true
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

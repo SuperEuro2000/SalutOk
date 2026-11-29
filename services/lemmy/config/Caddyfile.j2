@@ -1,0 +1,46 @@
+{
+	email {{ acme_email }}
+}
+
+{{ lemmy_domain }} {
+	encode zstd gzip
+
+	# API, медиа, фиды, well-known — всегда в backend
+	@lemmy-path path /api/* /pictrs/* /feeds/* /nodeinfo/* /.well-known/* /version /sitemap.xml
+
+	# ActivityPub-запросы федерации (по заголовку Accept) — в backend
+	@lemmy-activity header Accept application/activity+json*
+	@lemmy-ld header Accept application/ld+json*
+
+	# Все POST — в backend
+	@lemmy-post method POST
+
+	handle @lemmy-path {
+		reverse_proxy lemmy:8536
+	}
+	handle @lemmy-activity {
+		reverse_proxy lemmy:8536
+	}
+	handle @lemmy-ld {
+		reverse_proxy lemmy:8536
+	}
+	handle @lemmy-post {
+		reverse_proxy lemmy:8536
+	}
+
+	# Всё остальное (HTML) — во фронтенд
+	handle {
+		reverse_proxy lemmy-ui:1234
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

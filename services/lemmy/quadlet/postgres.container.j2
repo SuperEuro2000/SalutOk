@@ -1,0 +1,21 @@
+[Unit]
+Description=PostgreSQL for Lemmy
+
+[Container]
+ContainerName=postgres
+Image={{ postgres_image }}
+Network=lemmy.network
+Volume=postgres-data:/var/lib/postgresql/data
+Environment=POSTGRES_USER=lemmy
+Environment=POSTGRES_DB=lemmy
+Environment=POSTGRES_PASSWORD={{ vault_postgres_password }}
+Exec=postgres -c shared_buffers={{ postgres_shared_buffers }} -c effective_cache_size={{ postgres_effective_cache_size }} -c work_mem={{ postgres_work_mem }} -c maintenance_work_mem={{ postgres_maintenance_work_mem }} -c synchronous_commit=off
+HealthCmd=pg_isready -U lemmy -d lemmy
+HealthInterval=30s
+HealthStartPeriod=30s
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=pict-rs media storage for Lemmy
+
+[Container]
+ContainerName=pictrs
+Image={{ pictrs_image }}
+Network=lemmy.network
+Volume=pictrs-data:/mnt
+Environment=PICTRS__SERVER__API_KEY={{ vault_pictrs_api_key }}
+Environment=PICTRS__MEDIA__MAX_FILE_SIZE=20
+Environment=RUST_LOG=warn
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

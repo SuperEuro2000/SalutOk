@@ -1,0 +1,31 @@
+{
+  # Имя инстанса в федерации — НЕ МЕНЯТЬ после первого запуска
+  hostname: "{{ lemmy_domain }}"
+  bind: "0.0.0.0"
+  port: 8536
+  tls_enabled: true
+
+  database: {
+    host: "postgres"
+    port: 5432
+    user: "lemmy"
+    password: "{{ vault_postgres_password }}"
+    database: "lemmy"
+    pool_size: 10
+  }
+
+  pictrs: {
+    url: "http://pictrs:8080/"
+    api_key: "{{ vault_pictrs_api_key }}"
+  }
+{% if lemmy_smtp_enabled %}
+
+  email: {
+    smtp_server: "{{ vault_smtp_server }}"
+    smtp_login: "{{ vault_smtp_login }}"
+    smtp_password: "{{ vault_smtp_password }}"
+    smtp_from_address: "{{ lemmy_smtp_from }}"
+    tls_type: "{{ lemmy_smtp_tls_type }}"
+  }
+{% endif %}
+}

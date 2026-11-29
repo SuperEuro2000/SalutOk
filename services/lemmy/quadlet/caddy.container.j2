@@ -1,0 +1,23 @@
+[Unit]
+Description=Caddy edge proxy (TLS + routing)
+Wants=lemmy.service lemmy-ui.service
+After=lemmy.service lemmy-ui.service
+
+[Container]
+ContainerName=caddy
+Image={{ caddy_image }}
+Network=lemmy.network
+PublishPort=80:80
+PublishPort=443:443
+PublishPort=443:443/udp
+Volume=/etc/lemmy/Caddyfile:/etc/caddy/Caddyfile:ro
+Volume=caddy-data:/data
+Volume=caddy-config:/config
+# caddy:2 — мажорный тег, разрешаем podman auto-update
+AutoUpdate=registry
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

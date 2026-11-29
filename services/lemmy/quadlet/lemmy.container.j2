@@ -1,0 +1,17 @@
+[Unit]
+Description=Lemmy backend
+Wants=postgres.service pictrs.service
+After=postgres.service pictrs.service
+
+[Container]
+ContainerName=lemmy
+Image={{ lemmy_image }}
+Network=lemmy.network
+Volume=/etc/lemmy/lemmy.hjson:/config/config.hjson:ro
+Environment=RUST_LOG="warn,lemmy_server=info,lemmy_api=info,lemmy_apub=info"
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
