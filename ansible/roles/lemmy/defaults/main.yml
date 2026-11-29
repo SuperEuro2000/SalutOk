@@ -1,0 +1,18 @@
+---
+# Путь к шаблонам сервиса в репозитории
+lemmy_service_dir: "{{ playbook_dir }}/../../services/lemmy"
+
+lemmy_quadlet_files:
+  - lemmy.network
+  - postgres.container
+  - pictrs.container
+  - lemmy.container
+  - lemmy-ui.container
+  - caddy.container
+
+lemmy_services:
+  - postgres
+  - pictrs
+  - lemmy
+  - lemmy-ui
+  - caddy

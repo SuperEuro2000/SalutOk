@@ -1,0 +1,56 @@
+---
+- name: Install Podman and tooling
+  ansible.builtin.apt:
+    name:
+      - podman
+      - uidmap
+      - passt # pasta — сетевой бэкенд rootless
+      - slirp4netns
+      - catatonit
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create service user for containers
+  ansible.builtin.user:
+    name: "{{ podman_user }}"
+    shell: /usr/sbin/nologin
+    create_home: true
+
+- name: Read service user uid
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ podman_user }}"
+
+- name: Set service user facts
+  ansible.builtin.set_fact:
+    podman_uid: "{{ getent_passwd[podman_user][1] }}"
+    podman_home: "{{ getent_passwd[podman_user][4] }}"
+    podman_user_env:
+      XDG_RUNTIME_DIR: "/run/user/{{ getent_passwd[podman_user][1] }}"
+      DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ getent_passwd[podman_user][1] }}/bus"
+
+- name: Enable lingering (user services survive logout/reboot)
+  ansible.builtin.command: "loginctl enable-linger {{ podman_user }}"
+  args:
+    creates: "/var/lib/systemd/linger/{{ podman_user }}"
+
+- name: Create quadlet and config directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ podman_user }}"
+    group: "{{ podman_user }}"
+    mode: "0750"
+  loop:
+    - "{{ podman_home }}/.config/containers/systemd"
+
+- name: Enable podman auto-update timer (user scope)
+  become: true
+  become_user: "{{ podman_user }}"
+  environment: "{{ podman_user_env }}"
+  ansible.builtin.systemd_service:
+    name: podman-auto-update.timer
+    scope: user
+    enabled: true
+    state: started

@@ -1,0 +1,55 @@
+---
+# ── Домен и версии ───────────────────────────────────────────────
+lemmy_domain: lemmy.salutok.ru
+# Перед деплоем сверить актуальные теги: https://github.com/LemmyNet/lemmy/releases
+lemmy_image: docker.io/dessalines/lemmy:0.19.21
+lemmy_ui_image: docker.io/dessalines/lemmy-ui:0.19.21
+pictrs_image: docker.io/asonix/pictrs:0.5.25
+postgres_image: docker.io/library/postgres:16-alpine
+caddy_image: docker.io/library/caddy:2
+
+# ── Базовая настройка сервера ────────────────────────────────────
+admin_user: admin
+admin_ssh_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDoZr8RclNjFHtsG/cjlIcfQhuFL2iExt2YM6tjxFYMb SuperEuro2000@Outlook.com"
+# admin_ssh_keys:
+#   - "ssh-ed25519 AAAA... m@home"
+server_timezone: Asia/Yekaterinburg
+
+# Пока SSH открыт публично (фаза 1) — true.
+# После проверки NetBird (фаза 2) выставить false и перезапустить bootstrap.yml.
+ssh_public_enabled: true
+netbird_interface: wt0
+# NetBird-IP сервера: 100.121.36.236 (после подключения Mac к NetBird
+# можно переключить ansible_host на него и закрыть публичный SSH)
+
+# ── Сервисный пользователь контейнеров (rootless) ────────────────
+podman_user: salutok
+
+# ── TLS / ACME ───────────────────────────────────────────────────
+acme_email: admin@salutok.ru
+
+# ── Lemmy ────────────────────────────────────────────────────────
+lemmy_smtp_enabled: false
+# при включении SMTP задать:
+# lemmy_smtp_from: "noreply@salutok.ru"
+# lemmy_smtp_tls_type: tls   # none | tls | starttls
+
+# ── PostgreSQL тюнинг (под 4 GB RAM) ─────────────────────────────
+postgres_shared_buffers: 512MB
+postgres_effective_cache_size: 1536MB
+postgres_work_mem: 8MB
+postgres_maintenance_work_mem: 128MB
+
+# ── Бэкапы (restic → домашний ПК через NetBird) ──────────────────
+backup_enabled: false  # включить после настройки домашнего ПК (roles/backup/README.md)
+# sftp-репозиторий на домашнем ПК; пользователь restic должен существовать там,
+# ssh-ключ root'а VPS добавлен в его authorized_keys (см. roles/backup/README.md)
+restic_repository: "sftp:restic@100.64.0.100:/srv/restic/salutok"  # TODO: NetBird-IP домашнего ПК
+backup_keep_daily: 7
+backup_keep_weekly: 4
+backup_keep_monthly: 6
+backup_on_calendar: "*-*-* 04:30:00"
+
+# Первичное подключение: IPv4-принудительно, host key принимаем
+ansible_ssh_common_args: "-4 -o StrictHostKeyChecking=accept-new"

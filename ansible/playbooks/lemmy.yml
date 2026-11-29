@@ -1,0 +1,7 @@
+---
+- name: Deploy Lemmy stack (rootless Podman + Quadlet)
+  hosts: lemmy
+  become: true
+  roles:
+    - podman
+    - lemmy

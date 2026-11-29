@@ -1,0 +1,20 @@
+---
+# Шаблон секретов. Реальный файл создать так:
+#   cp vault.yml.example vault.yml
+#   # заполнить значения (openssl rand -hex 32)
+#   ansible-vault encrypt vault.yml
+# Незашифрованный vault.yml НЕ коммитить (защищён только дисциплиной — проверяй!).
+
+vault_postgres_password: "CHANGE_ME"
+vault_pictrs_api_key: "CHANGE_ME"
+
+# NetBird: Setup Key из https://app.netbird.io → Setup Keys
+vault_netbird_setup_key: "CHANGE_ME"
+
+# restic: пароль шифрования репозитория (потеря = потеря бэкапов!)
+vault_restic_password: "CHANGE_ME"
+
+# SMTP (когда включим lemmy_smtp_enabled):
+# vault_smtp_server: "smtp.example.com:465"
+# vault_smtp_login: "noreply@salutok.ru"
+# vault_smtp_password: "CHANGE_ME"

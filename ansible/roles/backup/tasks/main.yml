@@ -1,0 +1,66 @@
+---
+- name: Install restic and rsync
+  ansible.builtin.apt:
+    name:
+      - restic
+      - rsync
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Deploy backup environment (секреты restic)
+  ansible.builtin.template:
+    src: lemmy-backup.env.j2
+    dest: /etc/lemmy-backup.env
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install backup and restore scripts
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../scripts/{{ item }}"
+    dest: "/usr/local/bin/lemmy-{{ item }}"
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - backup.sh
+    - restore.sh
+
+- name: Create systemd service for backup
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/lemmy-backup.service
+    content: |
+      [Unit]
+      Description=Lemmy backup (pg_dump + restic)
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/bin/lemmy-backup.sh
+      Nice=10
+      IOSchedulingClass=idle
+    mode: "0644"
+
+- name: Create systemd timer for backup
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/lemmy-backup.timer
+    content: |
+      [Unit]
+      Description=Nightly Lemmy backup
+
+      [Timer]
+      OnCalendar={{ backup_on_calendar }}
+      RandomizedDelaySec=15m
+      Persistent=true
+
+      [Install]
+      WantedBy=timers.target
+    mode: "0644"
+
+- name: Enable backup timer
+  ansible.builtin.systemd_service:
+    name: lemmy-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: backup_enabled

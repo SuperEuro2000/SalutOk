@@ -1,0 +1,46 @@
+---
+- name: Create apt keyring directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Download NetBird repo key
+  ansible.builtin.get_url:
+    url: https://pkgs.netbird.io/debian/public.key
+    dest: /etc/apt/keyrings/netbird.asc
+    mode: "0644"
+
+- name: Add NetBird apt repository
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/netbird.asc] https://pkgs.netbird.io/debian stable main"
+    filename: netbird
+    state: present
+
+- name: Install NetBird
+  ansible.builtin.apt:
+    name: netbird
+    state: present
+    update_cache: true
+
+- name: Check NetBird connection status
+  ansible.builtin.command: netbird status
+  register: netbird_status
+  changed_when: false
+  failed_when: false
+
+- name: Join NetBird network with setup key
+  ansible.builtin.command: >-
+    netbird up --setup-key {{ vault_netbird_setup_key }}
+  when: "'Connected' not in netbird_status.stdout"
+  changed_when: true
+  no_log: true
+
+- name: Show NetBird IP (запомнить для inventory и nftables)
+  ansible.builtin.command: netbird status
+  register: netbird_status_after
+  changed_when: false
+
+- name: Print NetBird status
+  ansible.builtin.debug:
+    msg: "{{ netbird_status_after.stdout_lines }}"

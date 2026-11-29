@@ -1,0 +1,54 @@
+---
+- name: Create config directory
+  ansible.builtin.file:
+    path: /etc/lemmy
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# 0644 — внутри контейнера Lemmy работает непривилегированный пользователь,
+# поэтому конфиг должен быть читаем всем в контейнере. На хосте доступ только root.
+- name: Deploy lemmy.hjson (содержит секреты)
+  ansible.builtin.template:
+    src: "{{ lemmy_service_dir }}/config/lemmy.hjson.j2"
+    dest: /etc/lemmy/lemmy.hjson
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart lemmy stack
+
+- name: Deploy Caddyfile
+  ansible.builtin.template:
+    src: "{{ lemmy_service_dir }}/config/Caddyfile.j2"
+    dest: /etc/lemmy/Caddyfile
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart lemmy stack
+
+- name: Deploy quadlet units
+  ansible.builtin.template:
+    src: "{{ lemmy_service_dir }}/quadlet/{{ item }}.j2"
+    dest: "{{ podman_home }}/.config/containers/systemd/{{ item }}"
+    owner: "{{ podman_user }}"
+    group: "{{ podman_user }}"
+    mode: "0600"
+  loop: "{{ lemmy_quadlet_files }}"
+  notify:
+    - Reload user systemd
+    - Restart lemmy stack
+
+- name: Apply pending restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure lemmy stack is running
+  become: true
+  become_user: "{{ podman_user }}"
+  environment: "{{ podman_user_env }}"
+  ansible.builtin.systemd_service:
+    name: "{{ item }}.service"
+    scope: user
+    state: started
+    daemon_reload: true
+  loop: "{{ lemmy_services }}"

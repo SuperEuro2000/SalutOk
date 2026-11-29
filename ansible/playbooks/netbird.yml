@@ -1,0 +1,6 @@
+---
+- name: Install and join NetBird
+  hosts: lemmy
+  become: true
+  roles:
+    - netbird

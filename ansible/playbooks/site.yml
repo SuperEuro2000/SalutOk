@@ -1,0 +1,13 @@
+---
+# Полный прогон: ansible-playbook playbooks/site.yml
+- name: Bootstrap server
+  ansible.builtin.import_playbook: bootstrap.yml
+
+- name: Install and join NetBird
+  ansible.builtin.import_playbook: netbird.yml
+
+- name: Deploy Lemmy stack (rootless Podman + Quadlet)
+  ansible.builtin.import_playbook: lemmy.yml
+
+- name: Configure backups (restic -> home PC via NetBird)
+  ansible.builtin.import_playbook: backup.yml

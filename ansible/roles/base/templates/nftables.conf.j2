@@ -1,0 +1,41 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible (roles/base). Ручные правки будут перезаписаны.
+flush ruleset
+
+table inet filter {
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iif "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+
+        ip protocol icmp accept
+        meta l4proto ipv6-icmp accept
+
+        # Web (Caddy): HTTP, HTTPS, HTTP/3
+        tcp dport { 80, 443 } accept
+        udp dport 443 accept
+
+        # NetBird: прямые WireGuard-соединения между пирами
+        udp dport 51820 accept
+
+{% if ssh_public_enabled %}
+        # SSH публично (фаза 1; после подключения NetBird выставить
+        # ssh_public_enabled: false и перезапустить bootstrap.yml)
+        tcp dport 22 accept
+{% endif %}
+        # SSH всегда доступен из overlay-сети NetBird
+        iifname "{{ netbird_interface }}" tcp dport 22 accept
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy accept;
+        # forward нужен rootless-podman (pasta/slirp4netns) не затрагивает,
+        # но NetBird может использовать маршрутизацию — оставляем accept.
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}

@@ -1,0 +1,7 @@
+---
+- name: Configure backups (restic -> home PC via NetBird)
+  hosts: lemmy
+  become: true
+  roles:
+    - podman # нужны факты podman_home/podman_uid
+    - backup

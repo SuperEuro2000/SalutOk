@@ -1,0 +1,9 @@
+---
+# Первый запуск на свежем VPS (пока admin-пользователя ещё нет):
+#   ansible-playbook playbooks/bootstrap.yml -e ansible_user=root
+# Повторные запуски — просто: ansible-playbook playbooks/bootstrap.yml
+- name: Bootstrap server
+  hosts: lemmy
+  become: true
+  roles:
+    - base
