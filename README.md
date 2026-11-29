@@ -22,6 +22,7 @@ Self-hosted infrastructure and automation for the SalutOk project.
   - [Implementation plan](docs/implementation-plan.md)
   - [Runbook](docs/runbook.md)
   - [Бэкапы на домашний ПК](docs/backup.md)
+  - [Мониторинг](docs/monitoring.md)
 
 ## Security
 

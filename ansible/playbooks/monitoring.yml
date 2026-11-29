@@ -1,0 +1,6 @@
+---
+- name: Configure server monitoring and alerts
+  hosts: lemmy
+  become: true
+  roles:
+    - monitoring

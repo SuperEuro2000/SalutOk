@@ -23,10 +23,37 @@ export RESTIC_PASSWORD_FILE="$PASS_FILE"
 
 log() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
 
+# «Мёртвый переключатель»: если бэкап не прошёл — сервис мониторинга пришлёт тревогу.
+# Поддерживаются: healthchecks.io (ping, ping/start, ping/fail) и
+# UptimeRobot Heartbeat (простой ping). URL берётся из HEALTHCHECK_URL
+# или из файла ~/.config/salutok/healthcheck.url.
+HC="${HEALTHCHECK_URL:-}"
+HC_FILE="$HOME/.config/salutok/healthcheck.url"
+if [ -z "$HC" ] && [ -r "$HC_FILE" ]; then
+    HC="$(tr -d '\n' < "$HC_FILE")"
+fi
+HC_SUFFIX=0
+case "$HC" in
+    *hc-ping.com*) HC_SUFFIX=1 ;;   # healthchecks.io понимает /start и /fail
+esac
+
+ping_url() { [ -n "$HC" ] && curl -fsS -m 10 "$1" >/dev/null 2>&1 || true; }
+ping_start() { [ "$HC_SUFFIX" = 1 ] && ping_url "$HC/start"; return 0; }
+ping_ok()    { [ -n "$HC" ] && ping_url "$HC"; return 0; }
+ping_fail()  { [ "$HC_SUFFIX" = 1 ] && ping_url "$HC/fail"; return 0; }
+
+ping_fail_on_error() {
+    local rc=$?
+    if [ "$rc" -ne 0 ]; then ping_fail; fi
+}
+trap ping_fail_on_error EXIT
+
 [ -r "$PASS_FILE" ] || { log "ОШИБКА: нет файла пароля restic: $PASS_FILE"; exit 1; }
 
 mkdir -p "$REPO" "$WORK"
 STAMP="$(date +%F)"
+
+ping_start
 
 log "[1/5] pg_dump с $SERVER"
 # Пароль БД не нужен: внутри контейнера postgres доверяет локальному сокету
@@ -71,5 +98,6 @@ find "$WORK" -name 'lemmy-*.sql.gz' -type f -print0 \
   | xargs -0 ls -t 2>/dev/null | sed '1,3d' \
   | while IFS= read -r f; do rm -f "$f"; done
 
+ping_ok
 log "OK: бэкап завершён"
 restic snapshots --tag lemmy --compact | tail -3

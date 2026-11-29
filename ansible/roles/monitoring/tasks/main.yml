@@ -1,0 +1,68 @@
+---
+- name: Create directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /var/lib/salutok
+    - /etc/salutok
+
+- name: Deploy alert environment (SMTP creds for server alerts)
+  ansible.builtin.template:
+    src: alert.env.j2
+    dest: /etc/salutok/alert.env
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install monitoring scripts
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../scripts/{{ item }}"
+    dest: "/usr/local/bin/salutok-{{ item | regex_replace('^server-', '') }}"
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - server-alert.sh
+    - server-disk-check.sh
+
+- name: Create disk check service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/salutok-disk-check.service
+    content: |
+      [Unit]
+      Description=SalutOk resource check (disk, certificate, journal)
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/bin/salutok-disk-check.sh
+      Environment=DISK_WARN_PCT={{ disk_warn_pct }}
+      Environment=DISK_CRIT_PCT={{ disk_crit_pct }}
+      Environment=LEMMY_DOMAIN={{ lemmy_domain }}
+    mode: "0644"
+
+- name: Create disk check timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/salutok-disk-check.timer
+    content: |
+      [Unit]
+      Description=Daily SalutOk resource check
+
+      [Timer]
+      OnCalendar=*-*-* 09:00:00
+      RandomizedDelaySec=10m
+      Persistent=true
+
+      [Install]
+      WantedBy=timers.target
+    mode: "0644"
+
+- name: Enable disk check timer
+  ansible.builtin.systemd_service:
+    name: salutok-disk-check.timer
+    enabled: true
+    state: started
+    daemon_reload: true

@@ -12,3 +12,5 @@ rules:
 
 ignore: |
   .ansible/
+  .venv/
+  ansible/group_vars/**/vault.yml

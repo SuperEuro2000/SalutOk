@@ -161,4 +161,5 @@ WireGuard-ключи в `netbird status` — публичные, не секре
 - [x] Бэкапы на домашний Mac: restic + launchd 04:30, проверено (снапшоты + restore)
 - [x] SMTP через Beget (MX/SPF/DMARC настроены, отправка работает)
 - [ ] Локальное сообщество (сейчас 0 своих сообществ — контент только из федерации)
-- [ ] Мониторинг uptime и места на диске
+- [x] Мониторинг диска/сертификата — systemd-таймер + e-mail алерты (09:00)
+- [ ] Внешний uptime (UptimeRobot) и dead-man бэкапов (healthchecks.io) — см. [monitoring.md](monitoring.md)

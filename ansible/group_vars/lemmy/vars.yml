@@ -26,6 +26,11 @@ netbird_interface: wt0
 # ── Сервисный пользователь контейнеров (rootless) ────────────────
 podman_user: salutok
 
+# ── Мониторинг ───────────────────────────────────────────────────
+alert_email: "{{ vault_alert_email }}"   # куда приходят алерты сервера (адрес — в vault)
+disk_warn_pct: 80
+disk_crit_pct: 90
+
 # ── TLS / ACME ───────────────────────────────────────────────────
 acme_email: admin@salutok.ru
 

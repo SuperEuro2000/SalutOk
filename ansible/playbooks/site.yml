@@ -11,3 +11,6 @@
 
 - name: Configure backups (restic -> home PC via NetBird)
   ansible.builtin.import_playbook: backup.yml
+
+- name: Configure server monitoring and alerts
+  ansible.builtin.import_playbook: monitoring.yml
