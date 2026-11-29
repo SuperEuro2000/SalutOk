@@ -66,7 +66,7 @@
 
 ## Фаза 6 — Почта, бэкапы, обновления
 
-- [ ] SMTP: прописать релей в `lemmy.hjson`, проверить письмо регистрации/сброса пароля (не в спаме — SPF/DKIM)
+- [x] SMTP: Beget (`smtp.beget.com:465`), отправка проверена; MX/SPF/DMARC настроены
 - [x] Бэкапы: pull-модель — `scripts/pc-backup.sh` на Mac (pg_dump + медиа + `/etc/lemmy` → restic), launchd 04:30; проверено
 - [x] `scripts/pc-restore.sh`: восстановление проверено (620 файлов, дамп валиден, 75 таблиц)
 - [ ] `docs/runbook.md`: процедура обновления Lemmy (release notes → backup → bump тега → deploy → smoke-тест), восстановление, типовые инциденты

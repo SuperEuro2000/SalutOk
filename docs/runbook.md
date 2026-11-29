@@ -100,6 +100,32 @@ sudo restic snapshots   # с /etc/lemmy-backup.env
 | `group_vars` не применяются | Ansible ищет их рядом с плейбуком/инвенторём | симлинк `ansible/playbooks/group_vars → ../group_vars` |
 | `cannot chdir to /home/admin` при `runuser` | сохранён cwd | `sh -c "cd / && ..."` |
 
+## 6a. Почта (SMTP)
+
+Отправка через Beget: `smtp.beget.com:465` (SSL), ящик `mail@salutok.ru`.
+Креды — в vault (`vault_smtp_*`), в конфиге — блок `email` в `/etc/lemmy/lemmy.hjson`.
+Включается флагом `lemmy_smtp_enabled: true` в `group_vars/lemmy/vars.yml`.
+
+⚠️ Beget разрешает отправку только если **MX домена указывают на Beget**
+(`mx1/mx2.beget.com`). Иначе ответ `550: You can send from only domains with BeGet MX records`.
+
+DNS (зона на NS Timeweb):
+
+| Тип | Имя | Значение |
+|---|---|---|
+| MX | `@` | `10 mx1.beget.com`, `10 mx2.beget.com` |
+| TXT | `@` | `v=spf1 redirect=beget.com` |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:mail@salutok.ru` |
+| TXT | `<селектор>._domainkey` | DKIM — если Beget выдаст ключ (сейчас подписывает сам) |
+
+Проверка отправки:
+
+```bash
+curl -sS -X POST https://lemmy.salutok.ru/api/v3/user/password_reset \
+  -H 'Content-Type: application/json' -d '{"email":"ВАШ@АДРЕС"}'
+# ожидаем {"success":true}; при ошибке — подсказка в логах контейнера lemmy
+```
+
 ## 7. Ротация секретов
 
 Секреты в `ansible/group_vars/lemmy/vault.yml` (AES256, пароль — `.secrets/vault-pass`).
@@ -133,6 +159,6 @@ WireGuard-ключи в `netbird status` — публичные, не секре
 - [x] NetBird подключён (сервер + Mac)
 - [ ] Публичный SSH пока **не закрываем**: macOS-клиент теряет туннель при смене VPN
 - [x] Бэкапы на домашний Mac: restic + launchd 04:30, проверено (снапшоты + restore)
-- [ ] SMTP-релей (опционально, добавляется без переустановки)
+- [x] SMTP через Beget (MX/SPF/DMARC настроены, отправка работает)
 - [ ] Локальное сообщество (сейчас 0 своих сообществ — контент только из федерации)
 - [ ] Мониторинг uptime и места на диске

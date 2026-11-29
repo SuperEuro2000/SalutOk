@@ -30,10 +30,9 @@ podman_user: salutok
 acme_email: admin@salutok.ru
 
 # ── Lemmy ────────────────────────────────────────────────────────
-lemmy_smtp_enabled: false
-# при включении SMTP задать:
-# lemmy_smtp_from: "noreply@salutok.ru"
-# lemmy_smtp_tls_type: tls   # none | tls | starttls
+lemmy_smtp_enabled: true
+lemmy_smtp_from: "mail@salutok.ru"
+lemmy_smtp_tls_type: tls   # порт 465 (SSL); для 587 — starttls
 
 # ── PostgreSQL тюнинг (под 4 GB RAM) ─────────────────────────────
 postgres_shared_buffers: 512MB
