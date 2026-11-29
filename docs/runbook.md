@@ -50,13 +50,21 @@ Ansible запускается с этой машины из `ansible/` (venv у
 
 ```bash
 cd ansible
-../.venv/bin/ansible-playbook playbooks/bootstrap.yml   # ОС, SSH, firewall
-../.venv/bin/ansible-playbook playbooks/netbird.yml     # после получения Setup Key
-../.venv/bin/ansible-playbook playbooks/lemmy.yml       # стек Lemmy
-../.venv/bin/ansible-playbook playbooks/backup.yml      # restic-таймер
+./pb playbooks/bootstrap.yml   # ОС, SSH, firewall
+./pb playbooks/netbird.yml     # после получения Setup Key
+./pb playbooks/lemmy.yml       # стек Lemmy
+./pb playbooks/monitoring.yml  # алерты: диск, сертификат, почта
+./pb playbooks/backup.yml      # restic-таймер (альтернатива)
 ```
 
-Vault-пароль подхватывается из `../.secrets/vault-pass` (см. `ansible.cfg`).
+Vault-пароль передаётся переменной окружения (в `ansible.cfg` он не прописан,
+чтобы репозиторий работал в CI и после клонирования):
+
+```bash
+export ANSIBLE_VAULT_PASSWORD_FILE=../.secrets/vault-pass
+# либо короче — обёртка, она добавит и путь к venv:
+./pb playbooks/lemmy.yml
+```
 
 ## 4. Обновление Lemmy
 

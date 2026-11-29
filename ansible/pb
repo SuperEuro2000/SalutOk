@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Обёртка над ansible-playbook: подставляет пароль Ansible Vault и venv,
+# чтобы не прописывать локальные пути в ansible.cfg (репозиторий остаётся
+# рабочим в CI и после клонирования).
+#
+#   ./pb playbooks/site.yml
+#   ./pb playbooks/lemmy.yml --check
+set -euo pipefail
+cd "$(dirname "$0")"
+
+: "${ANSIBLE_VAULT_PASSWORD_FILE:=../.secrets/vault-pass}"
+export ANSIBLE_VAULT_PASSWORD_FILE
+
+if [ -x ../.venv/bin/ansible-playbook ]; then
+    exec ../.venv/bin/ansible-playbook "$@"
+fi
+exec ansible-playbook "$@"
